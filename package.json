@@ -1,0 +1,13 @@
+{
+  "name": "clasp-netlify-kanban",
+  "version": "1.0.0",
+  "description": "Premium Cloud-Sync Kanban Board",
+  "main": "gas_code.js",
+  "scripts": {
+    "clasp-login": "clasp login",
+    "clasp-deploy": "clasp push && clasp deploy"
+  },
+  "devDependencies": {
+    "@google/clasp": "^2.4.2"
+  }
+}

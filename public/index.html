@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>凱西的 +1 領取中心 | 粉絲專屬資源庫</title>
+  
+  <!-- Noto Sans TC Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Custom Styling (Notion Theme & Transitions) -->
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #FAF9F7;
+      color: #37352F; /* Notion dark text */
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Glassmorphism for Modals */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    /* Custom Transitions */
+    .card-transition {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-transition:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.08);
+      border-color: rgba(55, 53, 47, 0.16);
+    }
+
+    /* Hide Scrollbars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom Input Styles */
+    input:focus {
+      outline: none;
+      border-color: #37352f !important;
+      box-shadow: 0 0 0 2px rgba(55, 53, 47, 0.08);
+    }
+  </style>
+</head>
+<body class="min-height-screen flex flex-col">
+
+  <!-- Main Container -->
+  <div class="max-w-2xl mx-auto px-4 py-12 md:py-20 flex-1 w-full">
+    
+    <!-- Top Header -->
+    <header class="text-center mb-10 md:mb-14">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-white border border-gray-100 shadow-sm mb-6">
+        <i data-lucide="instagram" class="w-8 h-8 text-[#E1306C]"></i>
+      </div>
+      <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-[#37352F] mb-3">你剛剛留了 +1 對吧？</h1>
+      <p class="text-gray-500 text-sm md:text-base max-w-md mx-auto leading-relaxed">
+        這裡是領取中心，輸入貼文裡的通關密語才能解鎖資源。
+      </p>
+    </header>
+
+    <!-- Search Box -->
+    <div class="relative mb-8">
+      <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+        <i data-lucide="search" class="h-5 w-5 text-gray-400"></i>
+      </div>
+      <input 
+        type="text" 
+        id="search-input" 
+        placeholder="搜尋資源名稱..." 
+        class="block w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm transition-all focus:bg-white"
+      >
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="flex overflow-x-auto gap-2 pb-4 mb-6 no-scrollbar -mx-4 px-4">
+      <button onclick="filterCategory('全部')" class="tab-btn px-4 py-2 rounded-xl text-xs md:text-sm font-medium bg-[#37352F] text-white border border-transparent transition-all">
+        全部
+      </button>
+      <button onclick="filterCategory('AI工具')" class="tab-btn px-4 py-2 rounded-xl text-xs md:text-sm font-medium bg-white text-gray-600 border border-gray-200 hover:border-gray-300 transition-all">
+        AI工具
+      </button>
+      <button onclick="filterCategory('自媒體')" class="tab-btn px-4 py-2 rounded-xl text-xs md:text-sm font-medium bg-white text-gray-600 border border-gray-200 hover:border-gray-300 transition-all">
+        自媒體
+      </button>
+      <button onclick="filterCategory('個人IP')" class="tab-btn px-4 py-2 rounded-xl text-xs md:text-sm font-medium bg-white text-gray-600 border border-gray-200 hover:border-gray-300 transition-all">
+        個人IP
+      </button>
+      <button onclick="filterCategory('限時領取')" class="tab-btn px-4 py-2 rounded-xl text-xs md:text-sm font-medium bg-white text-gray-600 border border-gray-200 hover:border-gray-300 transition-all">
+        限時領取
+      </button>
+    </div>
+
+    <!-- Resource Grid -->
+    <div class="grid grid-cols-1 gap-5" id="resource-grid">
+      <!-- Cards will be dynamically rendered here -->
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="text-center py-8 border-t border-gray-100 mt-auto bg-white/40">
+    <p class="text-xs text-gray-400">© 2026 凱西的 +1 領取中心 • Notion Style Integration</p>
+  </footer>
+
+  <!-- Passcode Dialog Modal -->
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm hidden" id="passcode-modal">
+    <div class="modal-card w-full max-w-sm glass-panel rounded-3xl p-6 shadow-2xl scale-95 transition-all duration-300">
+      <div class="flex justify-between items-center mb-5">
+        <h3 class="font-bold text-lg text-[#37352F]" id="modal-card-title">解鎖專屬資源</h3>
+        <button class="p-1 rounded-lg hover:bg-gray-100 transition-all" onclick="closeModal()">
+          <i data-lucide="x" class="w-5 h-5 text-gray-500"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-gray-500 mb-4 bg-yellow-50 text-yellow-800 p-3 rounded-xl border border-yellow-100 flex items-start gap-2" id="modal-card-hint-box">
+        <i data-lucide="help-circle" class="w-4 h-4 mt-0.5 flex-shrink-0"></i>
+        <span id="modal-card-hint">解鎖密語提示</span>
+      </p>
+
+      <form id="passcode-form">
+        <input type="hidden" id="modal-card-code">
+        <div class="mb-5">
+          <label for="passcode-input" class="block text-xs font-semibold text-gray-500 mb-2">輸入通關密語</label>
+          <input 
+            type="text" 
+            id="passcode-input" 
+            placeholder="請輸入密語..." 
+            class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-bold tracking-widest text-center" 
+            required 
+            autocomplete="off"
+          >
+          <p class="text-xs text-red-500 mt-2 hidden" id="passcode-error">密語不正確，回去那篇貼文再找一下線索？</p>
+        </div>
+
+        <div class="flex gap-3">
+          <button type="button" class="w-1/2 py-3 border border-gray-200 hover:bg-gray-50 rounded-xl text-sm font-semibold text-gray-600 transition-all" onclick="closeModal()">
+            取消
+          </button>
+          <button type="submit" class="w-1/2 py-3 bg-[#37352F] hover:bg-[#4d4b45] text-white rounded-xl text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-2" id="modal-submit-btn">
+            <span>驗證解鎖</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="fixed bottom-6 right-6 z-50 pointer-events-none" id="toast-container"></div>
+
+  <!-- Application Logic -->
+  <script>
+    // Live Google Apps Script API URL (automatically injected during deploy)
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwPu45lYmFvM7RJPogtZNh-b46JjCUz5Xkv1Pnm5uTvVKpsxepml6vrdlgk0_iBlORVRg/exec";
+
+    // Cards Data Array (Real download links are retrieved securely from GAS API)
+    const cardsData = [
+      {
+        id: "1",
+        category: "AI工具",
+        title: "AI 寫作超級指令包",
+        desc: "一鍵生成千字爆款文章的 Prompt 模板，自媒體創作者必備！",
+        hint: "免通關密語，直接點擊即可領取體驗 ✨",
+        code: "FREE"
+      },
+      {
+        id: "2",
+        category: "個人IP",
+        title: "個人品牌定位心智圖",
+        desc: "拆解個人 IP 獲利模式與 5 大定位維度，幫你找到客群定位。",
+        hint: "藏在 IG 最新貼文的第 4 張圖右下角 💡",
+        code: "IP2026"
+      },
+      {
+        id: "3",
+        category: "自媒體",
+        title: "短影音 3 秒勾子庫 (100+爆款文案)",
+        desc: "整理各類爆款短影音開頭黃金 3 秒勾子，快速提高留存率。",
+        hint: "請看 IG 貼文『短影音破百萬密技』置頂留言的第一句話 📝",
+        code: "HOOK100"
+      },
+      {
+        id: "4",
+        category: "AI工具",
+        title: "Midjourney 畫風指令大全",
+        desc: "收錄 50+ 種極簡 Notion 風、3D 渲染、扁平插畫的 Midjourney 咒語。",
+        hint: "藏在 IG 貼文『MJ 繪圖指南』的限時動態精選中 🎨",
+        code: "MJSTYLE"
+      },
+      {
+        id: "5",
+        category: "限時領取",
+        title: "【限時】自媒體商業變現指南",
+        desc: "完整解析如何從 0 到 1 規劃付費產品，並在 IG 進行發售。",
+        hint: "請到 IG 主頁點擊最新 Reels 的描述欄查看 ⏳",
+        code: "KATHY88"
+      }
+    ];
+
+    // Local cached unlocked links mapping: { [code]: link }
+    let unlockedLinks = {};
+    let currentCategory = "全部";
+
+    // Initialize application on load
+    document.addEventListener("DOMContentLoaded", async () => {
+      // Find all locally unlocked card codes
+      const unlockedCodes = getLocallyUnlockedCodes();
+      
+      // Auto-unlock FREE card (ID 1)
+      if (!unlockedCodes.includes("FREE")) {
+        unlockedCodes.push("FREE");
+        localStorage.setItem("unlocked_FREE", "true");
+      }
+
+      // If there are unlocked codes, batch fetch their links from GAS
+      if (GAS_API_URL && GAS_API_URL !== "YOUR_GAS_API_URL_HERE") {
+        await batchFetchLinks(unlockedCodes);
+      }
+
+      renderCards();
+      setupFilters();
+      
+      // Setup live title search
+      document.getElementById("search-input").addEventListener("input", renderCards);
+    });
+
+    // Extract list of codes that are already unlocked locally
+    function getLocallyUnlockedCodes() {
+      const codes = [];
+      cardsData.forEach(card => {
+        if (localStorage.getItem(`unlocked_${card.code}`) === "true") {
+          codes.push(card.code);
+        }
+      });
+      return codes;
+    }
+
+    // Batch verify and fetch links for all unlocked codes from GAS Sheets
+    async function batchFetchLinks(codes) {
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "batch_verify",
+            codes: codes
+          })
+        });
+        const data = await response.json();
+        if (data.success) {
+          unlockedLinks = { ...unlockedLinks, ...data.links };
+        }
+      } catch (e) {
+        console.error("Batch link fetch failed", e);
+        showToast("雲端資料庫連線失敗，請檢查網路連線", "error");
+      }
+    }
+
+    // Filter cards by category
+    function filterCategory(category) {
+      currentCategory = category;
+      
+      // Update Tab CSS
+      const buttons = document.querySelectorAll(".tab-btn");
+      buttons.forEach(btn => {
+        if (btn.innerText === category) {
+          btn.className = "tab-btn px-4 py-2 rounded-xl text-xs md:text-sm font-medium bg-[#37352F] text-white border border-transparent transition-all";
+        } else {
+          btn.className = "tab-btn px-4 py-2 rounded-xl text-xs md:text-sm font-medium bg-white text-gray-600 border border-gray-200 hover:border-gray-300 transition-all";
+        }
+      });
+
+      renderCards();
+    }
+
+    function setupFilters() {
+      // Just double safety binding
+    }
+
+    // Render Cards in Grid
+    function renderCards() {
+      const grid = document.getElementById("resource-grid");
+      const searchQuery = document.getElementById("search-input").value.toLowerCase().trim();
+      grid.innerHTML = "";
+
+      const filtered = cardsData.filter(card => {
+        const matchesCategory = currentCategory === "全部" || card.category === currentCategory;
+        const matchesSearch = card.title.toLowerCase().includes(searchQuery);
+        return matchesCategory && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="text-center py-12 bg-white rounded-3xl border border-gray-100">
+            <i data-lucide="help-circle" class="w-8 h-8 text-gray-300 mx-auto mb-3"></i>
+            <p class="text-sm text-gray-400">沒有符合搜尋的資源，回去找一下密語？</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      filtered.forEach(card => {
+        const isUnlocked = card.id === "1" || localStorage.getItem(`unlocked_${card.code}`) === "true";
+        const hasLink = unlockedLinks[card.code.toUpperCase()];
+        const cardElement = document.createElement("div");
+        
+        cardElement.className = "card-transition bg-white border border-gray-150 rounded-3xl p-5 md:p-6 flex flex-col relative overflow-hidden";
+        
+        // Dynamic Card HTML
+        if (isUnlocked) {
+          cardElement.innerHTML = `
+            <div class="flex justify-between items-start gap-4 mb-3">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center gap-1">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                已解鎖
+              </span>
+              <span class="text-xs text-gray-400 font-medium">${card.category}</span>
+            </div>
+            <h2 class="text-lg font-bold text-[#37352F] mb-2">${escapeHTML(card.title)}</h2>
+            <p class="text-sm text-gray-500 leading-relaxed mb-5 flex-1">${escapeHTML(card.desc)}</p>
+            <div class="pt-4 border-t border-gray-100 flex items-center justify-between">
+              <span class="text-xs text-emerald-600 font-medium flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                可立即領取
+              </span>
+              <button 
+                onclick="handleRetrieve('${card.code}')" 
+                class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl text-xs md:text-sm font-semibold shadow-sm transition-all flex items-center gap-1.5"
+              >
+                <span>立即領取</span>
+                <i data-lucide="download" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `;
+        } else {
+          cardElement.innerHTML = `
+            <div class="flex justify-between items-start gap-4 mb-3">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-50 text-gray-400 border border-gray-150 flex items-center gap-1">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                未解鎖
+              </span>
+              <span class="text-xs text-gray-400 font-medium">${card.category}</span>
+            </div>
+            <h2 class="text-lg font-bold text-gray-400 mb-2">${escapeHTML(card.title)}</h2>
+            <p class="text-sm text-gray-400 leading-relaxed mb-5 flex-1">${escapeHTML(card.desc)}</p>
+            <div class="pt-4 border-t border-gray-100 flex items-center justify-between gap-4">
+              <span class="text-xs text-amber-600 font-medium flex items-center gap-1.5 max-w-[50%] overflow-hidden whitespace-nowrap text-ellipsis">
+                <i data-lucide="help-circle" class="w-4 h-4 flex-shrink-0 text-amber-500"></i>
+                <span>${escapeHTML(card.hint)}</span>
+              </span>
+              <button 
+                onclick="openUnlockModal('${card.code}', '${escapeHTML(card.title)}', '${escapeHTML(card.hint)}')" 
+                class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-2xl text-xs md:text-sm font-semibold transition-all flex items-center gap-1.5"
+              >
+                <span>解鎖資源</span>
+                <i data-lucide="key-round" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `;
+        }
+        grid.appendChild(cardElement);
+      });
+      
+      lucide.createIcons();
+    }
+
+    // Modal Control
+    function openUnlockModal(code, title, hint) {
+      document.getElementById("modal-card-code").value = code;
+      document.getElementById("modal-card-title").textContent = title;
+      document.getElementById("modal-card-hint").textContent = hint;
+      document.getElementById("passcode-input").value = "";
+      document.getElementById("passcode-error").classList.add("hidden");
+      
+      const modal = document.getElementById("passcode-modal");
+      modal.classList.remove("hidden");
+      setTimeout(() => {
+        modal.querySelector(".modal-card").classList.remove("scale-95");
+      }, 50);
+
+      document.getElementById("passcode-input").focus();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("passcode-modal");
+      modal.querySelector(".modal-card").classList.add("scale-95");
+      setTimeout(() => {
+        modal.classList.add("hidden");
+      }, 150);
+    }
+
+    // Handle verification submission
+    document.getElementById("passcode-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      const code = document.getElementById("modal-card-code").value;
+      const inputPasscode = document.getElementById("passcode-input").value.trim();
+      const submitBtn = document.getElementById("modal-submit-btn");
+      
+      // Update loading status
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `
+        <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <span>驗證中...</span>
+      `;
+      
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "verify",
+            code: inputPasscode
+          })
+        });
+        const data = await response.json();
+        
+        if (data.success && inputPasscode.toUpperCase() === code.toUpperCase()) {
+          // Correct passcode
+          localStorage.setItem(`unlocked_${code}`, "true");
+          unlockedLinks[code.toUpperCase()] = data.link;
+          
+          closeModal();
+          renderCards();
+          showToast("解鎖成功！");
+        } else {
+          // Wrong passcode
+          document.getElementById("passcode-error").classList.remove("hidden");
+        }
+      } catch (err) {
+        console.error("Verification failed", err);
+        showToast("資料庫連線失敗，請稍後再試！", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `
+          <span>驗證解鎖</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        `;
+        lucide.createIcons();
+      }
+    });
+
+    // Click to retrieve resource link
+    async function handleRetrieve(code) {
+      const link = unlockedLinks[code.toUpperCase()];
+      if (link) {
+        window.open(link, "_blank");
+      } else {
+        // Fallback: If link was not loaded, fetch it now
+        showToast("取得連結中...", "success");
+        try {
+          const response = await fetch(GAS_API_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "verify",
+              code: code
+            })
+          });
+          const data = await response.json();
+          if (data.success) {
+            unlockedLinks[code.toUpperCase()] = data.link;
+            window.open(data.link, "_blank");
+          } else {
+            showToast("無法獲取領取連結，可能已被移除", "error");
+          }
+        } catch (e) {
+          showToast("雲端連線失敗", "error");
+        }
+      }
+    }
+
+    // Show premium toast
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      
+      const bgColor = type === "success" ? "bg-emerald-50 border-emerald-100 text-emerald-800" : "bg-red-50 border-red-100 text-red-800";
+      const icon = type === "success" ? "check-circle-2" : "alert-triangle";
+      
+      toast.className = `flex items-center gap-2 px-5 py-3 rounded-2xl border shadow-xl glass-panel ${bgColor} transition-all duration-300 transform translate-y-4 opacity-0`;
+      toast.innerHTML = `
+        <i data-lucide="${icon}" class="w-5 h-5"></i>
+        <span class="text-sm font-semibold">${message}</span>
+      `;
+      
+      container.appendChild(toast);
+      lucide.createIcons();
+      
+      // Animation Enter
+      setTimeout(() => {
+        toast.classList.remove("translate-y-4", "opacity-0");
+      }, 50);
+
+      // Exit
+      setTimeout(() => {
+        toast.classList.add("translate-y-4", "opacity-0");
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // Helper: Escape HTML strings to prevent XSS
+    function escapeHTML(str) {
+      if (!str) return "";
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
